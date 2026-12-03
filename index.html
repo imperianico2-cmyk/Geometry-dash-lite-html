@@ -170,7 +170,14 @@
         });
 
         observer.observe(document.body, { childList: true, subtree: true });
-    </script>
-</body>
+    </script> <script>
+document.addEventListener('pointerdown', function () {
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}, { once: true });
+</script>
+
+</body> 
 
 </html>
