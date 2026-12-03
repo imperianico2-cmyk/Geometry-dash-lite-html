@@ -1,0 +1,15 @@
+{
+  "name": "Geometry Dash Lite",
+  "short_name": "GD Lite",
+  "start_url": "./",
+  "display": "fullscreen",
+  "theme_color": "#0066ff",
+  "background_color": "#000000",
+  "icons": [
+    {
+      "src": "https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
