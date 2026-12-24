@@ -5,9 +5,13 @@
     <base href="https://rawcdn.githack.com/genizy/google-class/main/gdlite/">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Blocco zoom e adattamento fullscreen per mobile / notch -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="cf-2fa-verify" content="GpoihhhSRQknehLQkEtXM">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#000000">
     <meta name="description" content="Play Geometry Dash Lite Online For Free in modern browsers.">
     <title>Geometry Dash Lite</title>
     <link rel="icon" type="image/png" href="https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png">
@@ -16,6 +20,15 @@
     <style>
         html {
             box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            /* Evita lo zoom/selezione accidentale su mobile */
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
         }
 
         *,
@@ -26,96 +39,105 @@
 
         body {
             margin: 0;
-            background-image: linear-gradient(rgb(0, 0, 0), rgb(0, 102, 255));
+            padding: 0;
+            width: 100%;
+            height: 100dvh; /* Altezza dinamica perfetta per browser mobile */
+            background: linear-gradient(180deg, #020024 0%, #090979 35%, #0066ff 100%);
             overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            position: fixed; /* Impedisce lo scroll elastico su Android/iOS */
         }
 
         #gameContainer {
             width: 100vw;
-            height: 100vh;
+            height: 100dvh;
+            position: relative;
+            background: #000;
         }
 
         canvas {
-            width: 100%;
-            height: 100%;
+            width: 100% !important;
+            height: 100% !important;
             display: block;
+            outline: none;
         }
 
         canvas + * {
             z-index: 2;
         }
 
+        /* Schermata di caricamento migliorata */
         #loader {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background-image: linear-gradient(rgb(0, 0, 0), rgb(0, 102, 255));
-            z-index: 10;
+            background: radial-gradient(circle at center, #003cb3 0%, #000814 100%);
+            z-index: 999;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
 
         .logo {
             display: block;
-            max-width: 90vw;
-            max-height: 50vh;
+            max-width: 82vw;
+            max-height: 40vh;
             margin-bottom: 40px;
+            filter: drop-shadow(0 10px 25px rgba(0, 140, 255, 0.5));
+            animation: float 2.8s ease-in-out infinite;
         }
 
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Barra di progresso neon moderna */
         .pos_progress {
-            position: absolute;
-            bottom: 15%;
-            width: 100%;
-        }
-
-        .progress {
-            margin: 1.5em auto;
-            max-width: 436px;
-            height: auto;
-            display: none;
-            position: relative;
-        }
-
-        .full {
-            width: 97%;
-            transform-origin: top left;
-        }
-
-        .box_process {
-            width: 100%;
-        }
-
-        .progress .posfull,
-        .progress .posbox {
-            position: absolute;
+            width: 85%;
+            max-width: 420px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
+            gap: 10px;
+        }
+
+        .progress-track {
             width: 100%;
+            height: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 195, 255, 0.6);
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 150, 255, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.8);
+            padding: 2px;
         }
 
-        .progress .posfull {
-            top: 8px;
-            z-index: 1;
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00ff88, #00d2ff, #0066ff);
+            border-radius: 999px;
+            transition: width 0.2s ease-out;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.7);
         }
 
-        .progress .posbox {
-            top: 0;
-            z-index: 2;
-        }
-
-        a[href*="more"],
-        .more-games,
-        #more-games,
-        .main-panel,
-        .hide-main-panel {
-            display: none !important;
-            visibility: hidden !important;
-            pointer-events: none !important;
+        .progress-text {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
         }
     </style>
 </head>
@@ -123,61 +145,62 @@
 <body>
     <div id="gameContainer"></div>
 
+    <!-- Loader Screen -->
     <div id="loader">
-        <img class="logo" src="image/loading.png?v=1" alt="Geometry Dash Logo">
+        <img class="logo" src="image/loading.png" alt="Geometry Dash Lite" onerror="this.src='https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png'">
         <div class="pos_progress">
-            <div class="progress">
-                <div class="posfull"><img class="full" src="image/process_bar_back.png" alt=""></div>
-                <div class="posbox"><img class="box_process" src="image/process_bar_front.png" alt=""></div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
             </div>
+            <div class="progress-text" id="progressText">Caricamento... 0%</div>
         </div>
     </div>
 
     <script src="Build/UnityLoader.js"></script>
     <script>
-        var gameInstance = UnityLoader.instantiate("gameContainer", "Build/GeometryDashLite.json", {
-            onProgress: UnityProgress
-        });
+        // Disabilita il menu contestuale (tasto destro / pressione lunga su mobile)
+        document.addEventListener('contextmenu', event => event.preventDefault());
 
-        function UnityProgress(gameInstance, progress) {
-            if (!gameInstance.Module) {
-                return;
-            }
-            const loader = document.querySelector("#loader");
-            if (!gameInstance.progress) {
-                const progressBar = document.querySelector("#loader .progress");
-                progressBar.style.display = "block";
-                gameInstance.progress = progressBar.querySelector(".full");
-            }
-            gameInstance.progress.style.transform = `scaleX(${progress})`;
-            if (progress === 1 && !gameInstance.removeTimeout) {
-                gameInstance.removeTimeout = setTimeout(function () {
-                    loader.style.display = "none";
-                }, 1500);
-            }
-        }
-
-        const observer = new MutationObserver(function () {
-            const buttons = document.getElementsByTagName("button");
-            for (let i = 0; i < buttons.length; i++) {
-                const text = buttons[i].textContent.trim();
-                if (text === "OK") {
-                    buttons[i].click();
-                } else if (/more\s*games/i.test(text)) {
-                    buttons[i].remove();
+        // Avvio del gioco con UnityLoader
+        const gameInstance = UnityLoader.instantiate("gameContainer", "Build/GeometryDashLite.json", {
+            onProgress: UnityProgress,
+            Module: {
+                onRuntimeInitialized: function () {
+                    UnityProgress(gameInstance, "complete");
                 }
             }
         });
 
-        observer.observe(document.body, { childList: true, subtree: true });
-    </script> <script>
-document.addEventListener('pointerdown', function () {
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-    document.documentElement.requestFullscreen().catch(() => {});
-  }
-}, { once: true });
-</script>
+        function UnityProgress(gameInstance, progress) {
+            const loader = document.getElementById("loader");
+            const fill = document.getElementById("progressFill");
+            const text = document.getElementById("progressText");
 
-</body> 
+            if (!gameInstance.Module) return;
+
+            if (progress === "complete" || progress >= 1) {
+                if (fill) fill.style.width = "100%";
+                if (text) text.textContent = "Pronto!";
+                setTimeout(() => {
+                    if (loader) loader.classList.add("hidden");
+                }, 400);
+                return;
+            }
+
+            const percent = Math.min(Math.round(progress * 100), 100);
+            if (fill) fill.style.width = percent + "%";
+            if (text) text.textContent = `Caricamento... ${percent}%`;
+        }
+
+        // Forza il ridimensionamento corretto quando ruoti il telefono o cambi finestra
+        window.addEventListener("resize", () => {
+            const canvas = document.querySelector("#gameContainer canvas");
+            if (canvas) {
+                canvas.style.width = window.innerWidth + "px";
+                canvas.style.height = window.innerHeight + "px";
+            }
+        });
+    </script>
+</body>
 
 </html>
