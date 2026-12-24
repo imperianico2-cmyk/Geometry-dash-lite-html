@@ -5,35 +5,41 @@
     <base href="https://rawcdn.githack.com/genizy/google-class/main/gdlite/">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <!-- Blocco zoom e adattamento fullscreen per mobile / notch -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#050814">
     <meta name="description" content="Play Geometry Dash Lite Online For Free in modern browsers.">
     <title>Geometry Dash Lite</title>
     <link rel="icon" type="image/png" href="https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png">
     <link rel="canonical" href="https://gamecomets.com/game/geometry-dash-lite/">
 
     <style>
+        :root {
+            --bg-dark: #050814;
+            --neon-cyan: #00f0ff;
+            --neon-green: #00ff88;
+            --neon-blue: #2563eb;
+            --glass: rgba(10, 16, 34, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.14);
+        }
+
         html {
             box-sizing: border-box;
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: #000;
-            /* Evita lo zoom/selezione accidentale su mobile */
+            background: var(--bg-dark);
             touch-action: none;
             -webkit-user-select: none;
             user-select: none;
             -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
-        *,
-        *:before,
-        *:after {
+        *, *::before, *::after {
             box-sizing: inherit;
         }
 
@@ -41,11 +47,13 @@
             margin: 0;
             padding: 0;
             width: 100%;
-            height: 100dvh; /* Altezza dinamica perfetta per browser mobile */
-            background: linear-gradient(180deg, #020024 0%, #090979 35%, #0066ff 100%);
+            height: 100dvh;
+            position: fixed;
+            inset: 0;
             overflow: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            position: fixed; /* Impedisce lo scroll elastico su Android/iOS */
+            background: var(--bg-dark);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+            color: #fff;
         }
 
         #gameContainer {
@@ -66,19 +74,80 @@
             z-index: 2;
         }
 
-        /* Schermata di caricamento migliorata */
+        /* Pulsante Fullscreen discreto in vetro */
+        #fsBtn {
+            position: fixed;
+            top: calc(env(safe-area-inset-top, 0px) + 12px);
+            right: calc(env(safe-area-inset-right, 0px) + 12px);
+            z-index: 1000;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        #fsBtn:active {
+            transform: scale(0.92);
+        }
+
+        #fsBtn:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.14);
+        }
+
+        #fsBtn svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            stroke-width: 2.2;
+            fill: none;
+        }
+
+        /* Loader con griglia arcade animata e card glassmorphism */
         #loader {
             position: fixed;
             inset: 0;
             width: 100vw;
             height: 100dvh;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: radial-gradient(circle at center, #003cb3 0%, #000814 100%);
+            padding: 24px;
             z-index: 999;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 25%, rgba(0, 240, 255, 0.22), transparent 52%),
+                radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.28), transparent 55%),
+                linear-gradient(160deg, #050814 0%, #091330 55%, #040711 100%);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+        }
+
+        #loader::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.08) 1px, transparent 1px);
+            background-size: 46px 46px;
+            transform: perspective(500px) rotateX(58deg) translateY(0);
+            animation: gridScroll 7s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes gridScroll {
+            0% { transform: perspective(500px) rotateX(58deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(58deg) translateY(46px); }
         }
 
         #loader.hidden {
@@ -87,57 +156,116 @@
             pointer-events: none;
         }
 
-        .logo {
-            display: block;
-            max-width: 82vw;
-            max-height: 40vh;
-            margin-bottom: 40px;
-            filter: drop-shadow(0 10px 25px rgba(0, 140, 255, 0.5));
-            animation: float 2.8s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-
-        /* Barra di progresso neon moderna */
-        .pos_progress {
-            width: 85%;
-            max-width: 420px;
+        .loader-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 440px;
+            padding: 32px 26px 28px;
+            border-radius: 28px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 22px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
+        .logo {
+            display: block;
+            max-width: 100%;
+            max-height: 22vh;
+            object-fit: contain;
+            filter: drop-shadow(0 12px 28px rgba(0, 240, 255, 0.35));
+            animation: pulseFloat 2.6s ease-in-out infinite;
+        }
+
+        @keyframes pulseFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.02); }
+        }
+
+        .pos_progress {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
             gap: 10px;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        #progressPercent {
+            color: var(--neon-green);
+            font-variant-numeric: tabular-nums;
         }
 
         .progress-track {
             width: 100%;
-            height: 16px;
-            background: rgba(0, 0, 0, 0.6);
-            border: 2px solid rgba(0, 195, 255, 0.6);
+            height: 12px;
             border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             overflow: hidden;
-            box-shadow: 0 0 15px rgba(0, 150, 255, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.8);
             padding: 2px;
         }
 
         .progress-fill {
             width: 0%;
             height: 100%;
-            background: linear-gradient(90deg, #00ff88, #00d2ff, #0066ff);
             border-radius: 999px;
-            transition: width 0.2s ease-out;
-            box-shadow: 0 0 12px rgba(0, 255, 136, 0.7);
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-cyan), var(--neon-green));
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.65);
+            transition: width 0.22s ease-out;
         }
 
-        .progress-text {
-            color: #ffffff;
-            font-size: 14px;
-            font-weight: 700;
+        .loader-actions {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        #startFullscreenBtn {
+            width: 100%;
+            padding: 13px 18px;
+            border-radius: 16px;
+            border: 1px solid rgba(0, 255, 136, 0.45);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 255, 136, 0.18));
+            color: #fff;
+            font-size: 13px;
+            font-weight: 800;
             letter-spacing: 1px;
             text-transform: uppercase;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 0 24px rgba(0, 255, 136, 0.2);
+        }
+
+        #startFullscreenBtn:active {
+            transform: scale(0.97);
         }
     </style>
 </head>
@@ -145,23 +273,98 @@
 <body>
     <div id="gameContainer"></div>
 
+    <!-- Pulsante Fullscreen sempre accessibile -->
+    <button id="fsBtn" type="button" aria-label="Toggle Fullscreen" title="Schermo intero">
+        <svg id="fsIconExpand" viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" />
+        </svg>
+        <svg id="fsIconCompress" viewBox="0 0 24 24" style="display:none;">
+            <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+        </svg>
+    </button>
+
     <!-- Loader Screen -->
     <div id="loader">
-        <img class="logo" src="image/loading.png" alt="Geometry Dash Lite" onerror="this.src='https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png'">
-        <div class="pos_progress">
-            <div class="progress-track">
-                <div class="progress-fill" id="progressFill"></div>
+        <div class="loader-card">
+            <div class="badge">GitHub Pages Edition</div>
+            <img class="logo" src="image/loading.png" alt="Geometry Dash Lite" onerror="this.src='https://e3334afd.cf-nate.pages.dev/0/g/geodash/game/splash.png'">
+            <div class="pos_progress">
+                <div class="progress-meta">
+                    <span id="progressText">Inizializzazione</span>
+                    <span id="progressPercent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
             </div>
-            <div class="progress-text" id="progressText">Caricamento... 0%</div>
+            <div class="loader-actions">
+                <button id="startFullscreenBtn" type="button">Attiva Schermo Intero</button>
+            </div>
         </div>
     </div>
 
     <script src="Build/UnityLoader.js"></script>
     <script>
-        // Disabilita il menu contestuale (tasto destro / pressione lunga su mobile)
         document.addEventListener('contextmenu', event => event.preventDefault());
 
-        // Avvio del gioco con UnityLoader
+        const fsBtn = document.getElementById('fsBtn');
+        const startFsBtn = document.getElementById('startFullscreenBtn');
+        const iconExpand = document.getElementById('fsIconExpand');
+        const iconCompress = document.getElementById('fsIconCompress');
+
+        function isFullscreen() {
+            return Boolean(
+                document.fullscreenElement ||
+                document.webkitFullscreenElement ||
+                document.mozFullScreenElement ||
+                document.msFullscreenElement
+            );
+        }
+
+        async function toggleFullscreen() {
+            const target = document.documentElement;
+            try {
+                if (!isFullscreen()) {
+                    if (target.requestFullscreen) await target.requestFullscreen({ navigationUI: 'hide' });
+                    else if (target.webkitRequestFullscreen) target.webkitRequestFullscreen();
+                    else if (target.msRequestFullscreen) target.msRequestFullscreen();
+
+                    if (screen.orientation && screen.orientation.lock) {
+                        screen.orientation.lock('landscape').catch(() => {});
+                    }
+                } else {
+                    if (document.exitFullscreen) await document.exitFullscreen();
+                    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                    else if (document.msExitFullscreen) document.msExitFullscreen();
+                }
+            } catch (_) {}
+            updateFullscreenUI();
+        }
+
+        function updateFullscreenUI() {
+            const active = isFullscreen();
+            iconExpand.style.display = active ? 'none' : 'block';
+            iconCompress.style.display = active ? 'block' : 'none';
+            if (startFsBtn) {
+                startFsBtn.textContent = active ? 'Schermo Intero Attivo' : 'Attiva Schermo Intero';
+            }
+            resizeCanvas();
+        }
+
+        fsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFullscreen();
+        });
+
+        startFsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleFullscreen();
+        });
+
+        ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange']
+            .forEach(evt => document.addEventListener(evt, updateFullscreenUI));
+
+        // Su GitHub Pages (HTTPS), un primo tap sul loader può anche attivare il fullscreen se non già attivo
         const gameInstance = UnityLoader.instantiate("gameContainer", "Build/GeometryDashLite.json", {
             onProgress: UnityProgress,
             Module: {
@@ -175,31 +378,37 @@
             const loader = document.getElementById("loader");
             const fill = document.getElementById("progressFill");
             const text = document.getElementById("progressText");
+            const pct = document.getElementById("progressPercent");
 
             if (!gameInstance.Module) return;
 
             if (progress === "complete" || progress >= 1) {
                 if (fill) fill.style.width = "100%";
-                if (text) text.textContent = "Pronto!";
+                if (pct) pct.textContent = "100%";
+                if (text) text.textContent = "Pronto";
                 setTimeout(() => {
                     if (loader) loader.classList.add("hidden");
-                }, 400);
+                    resizeCanvas();
+                }, 380);
                 return;
             }
 
             const percent = Math.min(Math.round(progress * 100), 100);
             if (fill) fill.style.width = percent + "%";
-            if (text) text.textContent = `Caricamento... ${percent}%`;
+            if (pct) pct.textContent = percent + "%";
+            if (text) text.textContent = "Caricamento assets";
         }
 
-        // Forza il ridimensionamento corretto quando ruoti il telefono o cambi finestra
-        window.addEventListener("resize", () => {
+        function resizeCanvas() {
             const canvas = document.querySelector("#gameContainer canvas");
             if (canvas) {
                 canvas.style.width = window.innerWidth + "px";
                 canvas.style.height = window.innerHeight + "px";
             }
-        });
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        window.addEventListener("orientationchange", () => setTimeout(resizeCanvas, 180));
     </script>
 </body>
 
